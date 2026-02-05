@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Will You Be My Valentine? 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            color: #e63946;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .message {
+            color: #333;
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .yes-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .yes-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .no-btn {
+            background: #ddd;
+            color: #666;
+            position: relative;
+        }
+
+        .no-btn:hover {
+            background: #ccc;
+        }
+
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            animation: fall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                transform: translateY(-10vh) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+
+        .celebration {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 100px;
+            z-index: 100;
+            animation: celebrationPop 0.5s ease-out;
+        }
+
+        @keyframes celebrationPop {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .success-message {
+            display: none;
+            color: #e63946;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-top: 20px;
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .emoji-float {
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="heartsContainer"></div>
+    <div class="celebration" id="celebration">🎉💖✨</div>
+
+    <div class="container">
+        <h1>💝 A Special Question 💝</h1>
+        <div class="message">
+            <p style="font-size: 1.4em; margin-bottom: 20px;">
+                <span class="emoji-float">💕</span> Hey Beautiful! <span class="emoji-float">💕</span>
+            </p>
+            <p style="margin-bottom: 15px;">
+                This Valentine's Day, I want to make it official...
+            </p>
+            <p style="font-size: 1.5em; font-weight: bold; color: #e63946; margin-top: 20px;">
+                Will you be my Valentine? 🌹
+            </p>
+        </div>
+
+        <div class="buttons" id="buttonContainer">
+            <button class="yes-btn" onclick="handleYes()">Yes! 💖</button>
+            <button class="no-btn" id="noBtn" onclick="handleNo()">No 😢</button>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            Yay! You just made me the happiest person! 🥰💕
+        </div>
+    </div>
+
+    <script>
+        let noClickCount = 0;
+        const noBtn = document.getElementById('noBtn');
+        const buttonContainer = document.getElementById('buttonContainer');
+
+        // Create falling hearts
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = ['❤️', '💕', '💖', '💗', '💝'][Math.floor(Math.random() * 5)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+            document.getElementById('heartsContainer').appendChild(heart);
+
+            setTimeout(() => heart.remove(), 7000);
+        }
+
+        // Generate hearts continuously
+        setInterval(createHeart, 300);
+
+        function handleYes() {
+            document.getElementById('celebration').style.display = 'block';
+            document.getElementById('buttonContainer').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+            
+            // Create burst of hearts
+            for (let i = 0; i < 50; i++) {
+                setTimeout(createHeart, i * 50);
+            }
+
+            // Confetti effect
+            setTimeout(() => {
+                document.getElementById('celebration').style.display = 'none';
+            }, 3000);
+        }
+
+        function handleNo() {
+            noClickCount++;
+            
+            const messages = [
+                "Are you sure? 🥺",
+                "Pretty please? 💝",
+                "Think about it again? 🌹",
+                "I'll be really sad... 😢",
+                "Just one more chance? 🙏"
+            ];
+
+            if (noClickCount < messages.length) {
+                noBtn.textContent = messages[noClickCount - 1];
+                
+                // Make No button smaller and Yes button bigger
+                const currentNoSize = 1 - (noClickCount * 0.15);
+                const currentYesSize = 1 + (noClickCount * 0.15);
+                noBtn.style.transform = `scale(${currentNoSize})`;
+                document.querySelector('.yes-btn').style.transform = `scale(${currentYesSize})`;
+                
+                // Move No button randomly
+                const randomX = (Math.random() - 0.5) * 100;
+                const randomY = (Math.random() - 0.5) * 50;
+                noBtn.style.position = 'relative';
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+            } else {
+                // If they keep clicking No, make it disappear and force Yes
+                noBtn.style.display = 'none';
+                alert("The universe has spoken! There's only one answer... 💕");
+            }
+        }
+
+        // Make No button run away on hover and touch
+        noBtn.addEventListener('mouseenter', function() {
+            if (noClickCount > 2) {
+                const randomX = (Math.random() - 0.5) * 200;
+                const randomY = (Math.random() - 0.5) * 100;
+                noBtn.style.position = 'relative';
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+            }
+        });
+
+        noBtn.addEventListener('touchstart', function(e) {
+            if (noClickCount > 2) {
+                e.preventDefault();
+                const randomX = (Math.random() - 0.5) * 150;
+                const randomY = (Math.random() - 0.5) * 80;
+                noBtn.style.position = 'relative';
+                noBtn.style.left = randomX + 'px';
+                noBtn.style.top = randomY + 'px';
+            }
+        }, {passive: false});
+    </script>
+</body>
+</html>
